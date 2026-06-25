@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#111113">
+<title>IRON LOG</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#111113;color:#e8e8e8;font-family:-apple-system,'Inter',system-ui,sans-serif;min-height:100vh;min-height:100dvh;overscroll-behavior:none}
+.root{max-width:480px;margin:0 auto;display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+.hdr{background:#111113;border-bottom:1px solid #2a2a2c;padding:12px 18px;padding-top:max(12px,env(safe-area-inset-top));position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:9px}
+.logo{font-size:17px;font-weight:900;letter-spacing:.14em;color:#f5c518}
+.main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;display:flex;background:#1c1c1e;border-top:1px solid #2a2a2c;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+.navbtn{flex:1;background:none;border:none;color:#6b7280;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 0;font-size:10px;font-weight:700;letter-spacing:.04em;transition:color .15s}
+.navbtn.active{color:#f5c518}
+.navicon{font-size:20px;line-height:1}
+.sec{padding:18px 18px 0}
+.stitle{font-size:19px;font-weight:900;color:#f5f5f5;letter-spacing:-.01em;margin-bottom:6px}
+.date-row{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.date-nav{background:none;border:1px solid #3a3a3c;color:#9ca3af;border-radius:8px;width:36px;height:36px;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.date-nav:active{background:#2a2a2c}
+.date-input{background:#1c1c1e;border:1px solid #3a3a3c;color:#f5c518;border-radius:8px;padding:7px 10px;font-size:13px;font-weight:700;cursor:pointer;flex:1;text-align:center;outline:none;color-scheme:dark;-webkit-appearance:none}
+.today-btn{background:none;border:1px solid #3a3a3c;color:#9ca3af;border-radius:8px;padding:7px 11px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0}
+.body-card{background:#1c1c1e;border-radius:12px;padding:14px 15px;margin-bottom:18px;border:1px solid #2a2a2c}
+.body-card-title{font-size:11px;font-weight:700;color:#9ca3af;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}
+.body-fields{display:flex;gap:10px}
+.body-field{flex:1}
+.body-label{font-size:11px;color:#6b7280;font-weight:600;margin-bottom:4px}
+.body-input-wrap{position:relative}
+.body-inp{background:#111113;border:1px solid #3a3a3c;color:#e8e8e8;border-radius:8px;padding:9px 32px 9px 10px;font-size:18px;font-weight:700;width:100%;outline:none;text-align:center;-webkit-appearance:none}
+.body-inp:focus{border-color:#f5c518}
+.body-unit{position:absolute;right:9px;top:50%;transform:translateY(-50%);font-size:11px;color:#6b7280;font-weight:600;pointer-events:none}
+.body-save-btn{width:100%;background:#2a2a2c;border:none;color:#e8e8e8;border-radius:8px;padding:10px;font-size:13px;font-weight:700;cursor:pointer;margin-top:10px}
+.body-save-btn:active{background:#3a3a3c}
+.body-saved{display:flex;gap:12px;margin-top:4px}
+.body-stat{flex:1;text-align:center}
+.body-stat-val{font-size:22px;font-weight:900;color:#f5c518}
+.body-stat-lbl{font-size:10px;color:#6b7280;font-weight:600;margin-top:2px}
+.body-stat-sub{font-size:10px;color:#4b5563;margin-top:1px}
+.lbl{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;color:#9ca3af;text-transform:uppercase;margin-bottom:6px}
+.row{display:flex;gap:8px;margin-bottom:16px}
+select{background:#1c1c1e;border:1px solid #3a3a3c;color:#e8e8e8;border-radius:8px;padding:12px 11px;font-size:15px;outline:none;width:100%;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+input[type=text]{background:#1c1c1e;border:1px solid #3a3a3c;color:#e8e8e8;border-radius:8px;padding:12px 11px;font-size:15px;outline:none;width:100%}
+input[type=number]{background:#1c1c1e;border:1px solid #3a3a3c;color:#e8e8e8;border-radius:8px;padding:12px 11px;font-size:16px;font-weight:600;outline:none;width:100%;text-align:center;-webkit-appearance:none;appearance:none}
+input[type=date]{background:#1c1c1e;border:1px solid #3a3a3c;color:#f5c518;border-radius:8px;padding:7px 10px;font-size:13px;font-weight:700;outline:none;width:100%;color-scheme:dark;-webkit-appearance:none}
+.ghost{background:none;border:1px solid #3a3a3c;color:#9ca3af;border-radius:8px;padding:12px 11px;font-size:12px;cursor:pointer;white-space:nowrap}
+.shdr{display:flex;gap:8px;padding-left:30px;margin-bottom:4px}
+.scol{flex:1;font-size:11px;color:#6b7280;font-weight:600;letter-spacing:.05em}
+.srow{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.snum{width:22px;text-align:right;color:#f5c518;font-weight:800;font-size:13px}
+.ibtn{background:none;border:none;color:#6b7280;cursor:pointer;padding:6px;border-radius:6px;font-size:18px;line-height:1}
+.addbtn{display:flex;align-items:center;justify-content:center;gap:5px;background:none;border:1px dashed #3a3a3c;color:#9ca3af;border-radius:8px;padding:12px;font-size:13px;cursor:pointer;margin-bottom:14px;width:100%}
+.savebtn{width:100%;background:#f5c518;color:#111113;border:none;border-radius:12px;padding:16px;font-size:16px;font-weight:900;cursor:pointer;letter-spacing:.04em}
+.savebtn:active{transform:scale(.97);box-shadow:0 0 20px 4px rgba(245,197,24,.3)}
+.flash{position:fixed;top:max(60px,calc(env(safe-area-inset-top) + 60px));left:50%;transform:translateX(-50%);background:#f5c518;color:#111113;padding:10px 22px;border-radius:24px;font-weight:800;font-size:13px;z-index:100;white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,.5);transition:opacity .3s}
+.today-log{margin-top:22px;border-top:1px solid #2a2a2c;padding-top:15px;padding-bottom:8px}
+.sub{font-size:12px;font-weight:700;color:#9ca3af;letter-spacing:.06em;text-transform:uppercase;margin-bottom:11px}
+.tentry{background:#1c1c1e;border-radius:10px;padding:12px 14px;margin-bottom:8px}
+.texname{font-weight:700;font-size:15px;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:4px}
+.chip{background:#2a2a2c;border-radius:6px;padding:4px 9px;font-size:12px;color:#d1d5db}
+.voltag{font-size:11px;color:#f5c518;font-weight:800;margin-top:4px}
+.scard{background:#1c1c1e;border-radius:11px;margin-bottom:9px;overflow:hidden}
+.shdr2{display:flex;justify-content:space-between;align-items:center;padding:14px 15px;cursor:pointer}
+.sdate{font-weight:700;font-size:15px}
+.smeta{font-size:12px;color:#9ca3af;margin-top:2px}
+.sbody{border-top:1px solid #2a2a2c;padding:12px 15px}
+.he{margin-bottom:9px}
+.hename{font-size:13px;font-weight:600;color:#d1d5db;margin-bottom:4px}
+.body-hist{display:flex;gap:10px;padding:8px 10px;background:#111113;border-radius:8px;margin-bottom:8px;flex-wrap:wrap}
+.body-hist-item{font-size:13px;color:#9ca3af}
+.body-hist-item span{color:#f5c518;font-weight:700}
+.prcard{background:#1c1c1e;border-radius:12px;padding:14px 15px;margin-bottom:9px;display:flex;align-items:center;gap:13px}
+.prrank{font-size:12px;font-weight:800;color:#6b7280;width:24px}
+.prname{font-weight:700;font-size:15px}
+.prdate{font-size:12px;color:#9ca3af;margin-top:2px}
+.prw{font-size:27px;font-weight:900;color:#f5c518;line-height:1}
+.pru{font-size:13px;font-weight:600;color:#d1a800;margin-left:1px}
+.exsel{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:13px}
+.exch{background:#1c1c1e;border:1px solid #3a3a3c;color:#9ca3af;border-radius:20px;padding:6px 12px;font-size:12px;cursor:pointer}
+.exch.active{background:#2a2200;border-color:#f5c518;color:#f5c518}
+.empty{color:#6b7280;font-size:14px;text-align:center;margin-top:40px;padding-bottom:20px}
+.past-badge{background:#2a2200;border:1px solid #f5c51855;color:#f5c518;border-radius:6px;font-size:11px;font-weight:700;padding:2px 8px;margin-left:6px}
+.chart-tabs{display:flex;gap:6px;margin-bottom:14px}
+.ctab{background:#1c1c1e;border:1px solid #3a3a3c;color:#9ca3af;border-radius:20px;padding:6px 13px;font-size:12px;cursor:pointer}
+.ctab.active{background:#2a2200;border-color:#f5c518;color:#f5c518}
+</style>
+</head>
+<body>
+<div class="root">
+  <div class="flash" id="flash" style="opacity:0;pointer-events:none"></div>
+  <header class="hdr">
+    <span style="font-size:22px">🏋️</span>
+    <span class="logo">IRON LOG</span>
+  </header>
+  <main class="main" id="main"></main>
+  <nav class="nav">
+    <button class="navbtn active" data-tab="record" onclick="switchTab('record')"><span class="navicon">💪</span>記録</button>
+    <button class="navbtn" data-tab="history" onclick="switchTab('history')"><span class="navicon">📋</span>履歴</button>
+    <button class="navbtn" data-tab="pr" onclick="switchTab('pr')"><span class="navicon">🏆</span>PR</button>
+    <button class="navbtn" data-tab="chart" onclick="switchTab('chart')"><span class="navicon">📊</span>分析</button>
+  </nav>
+</div>
+<script>
+const SK='ironlog_v3';
+const PRESETS=['ベンチプレス','スクワット','デッドリフト','ショルダープレス','ラットプルダウン','ベントオーバーロウ','インクラインプレス','レッグプレス','チンニング','ダンベルカール'];
+function load(){try{const r=localStorage.getItem(SK);return r?JSON.parse(r):{sessions:[]}}catch{return{sessions:[]}}}
+function save(d){localStorage.setItem(SK,JSON.stringify(d))}
+function todayStr(){return new Date().toISOString().slice(0,10)}
+function vol(sets){return sets.reduce((s,x)=>s+(+x.weight*(+x.reps)),0)}
+function fmt(n){return(+n).toLocaleString('ja-JP')}
+function addDays(ds,n){const d=new Date(ds);d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
+function isToday(ds){return ds===todayStr()}
+function calcLBM(w,f){return+(w*(1-f/100)).toFixed(1)}
+function h(t,...a){
+  const e=document.createElement(t);
+  for(let i=0;i<a.length;i+=2){
+    if(a[i]==='html')e.innerHTML=a[i+1];
+    else if(a[i]==='text')e.textContent=a[i+1];
+    else if(a[i]==='class')e.className=a[i+1];
+    else if(a[i]==='click')e.onclick=a[i+1];
+    else e.setAttribute(a[i],a[i+1]);
+  }
+  return e;
+}
+
+let DB=load();
+let tab='record';
+let sets=[{weight:'',reps:''}];
+let useCustom=false;
+let openDate=null;
+let selEx=null;
+let selDate=todayStr();
+let chartMode='volume';
+let bodyInputW='';
+let bodyInputF='';
+
+function showFlash(msg){
+  const el=document.getElementById('flash');
+  el.textContent=msg;el.style.opacity='1';
+  setTimeout(()=>el.style.opacity='0',2200);
+}
+function switchTab(t){
+  tab=t;
+  document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));
+  render();
+}
+function getSession(date){return DB.sessions.find(s=>s.date===date)}
+function getOrCreate(date){
+  let s=getSession(date);
+  if(!s){s={date,entries:[]};DB.sessions.unshift(s);DB.sessions.sort((a,b)=>b.date.localeCompare(a.date));}
+  return s;
+}
+
+function render(){
+  const m=document.getElementById('main');m.innerHTML='';
+  if(tab==='record')renderRecord(m);
+  else if(tab==='history')renderHistory(m);
+  else if(tab==='pr')renderPR(m);
+  else renderChart(m);
+}
+
+function renderRecord(m){
+  const sec=h('div','class','sec');
+  sec.appendChild(h('div','class','stitle','text','トレーニング記録'));
+  // 日付ナビ
+  const dr=h('div','class','date-row');
+  const prev=h('button','class','date-nav','html','&#8249;','click',()=>{selDate=addDays(selDate,-1);bodyInputW='';bodyInputF='';render()});
+  const di=h('input','type','date','class','date-input','value',selDate);
+  di.onchange=e=>{selDate=e.target.value;bodyInputW='';bodyInputF='';render()};
+  const next=h('button','class','date-nav','html','&#8250;','click',()=>{if(selDate<todayStr()){selDate=addDays(selDate,1);bodyInputW='';bodyInputF='';render()}});
+  if(selDate>=todayStr())next.style.cssText='opacity:.3;pointer-events:none';
+  const tb=h('button','class','today-btn','text','今日','click',()=>{selDate=todayStr();bodyInputW='';bodyInputF='';render()});
+  if(isToday(selDate))tb.style.cssText='opacity:.3;pointer-events:none';
+  dr.appendChild(prev);dr.appendChild(di);dr.appendChild(next);dr.appendChild(tb);
+  sec.appendChild(dr);
+  if(!isToday(selDate)){const bw=h('div','style','margin-bottom:12px');bw.appendChild(h('span','class','past-badge','text','過去の日付に記録中'));sec.appendChild(bw);}
+
+  // 体組成カード
+  const session=getSession(selDate);
+  const savedW=session?.bodyWeight,savedF=session?.bodyFat;
+  const bc=h('div','class','body-card');
+  bc.appendChild(h('div','class','body-card-title','text','⚖️ 体組成'));
+  if(savedW||savedF){
+    const bs=h('div','class','body-saved');
+    if(savedW){const s1=h('div','class','body-stat');s1.innerHTML='<div class="body-stat-val">'+savedW+'<span style="font-size:13px;color:#d1a800;margin-left:2px">kg</span></div><div class="body-stat-lbl">体重</div>';bs.appendChild(s1);}
+    if(savedF){const s2=h('div','class','body-stat');s2.innerHTML='<div class="body-stat-val">'+savedF+'<span style="font-size:13px;color:#d1a800;margin-left:2px">%</span></div><div class="body-stat-lbl">体脂肪率</div>';bs.appendChild(s2);}
+    if(savedW&&savedF){const s3=h('div','class','body-stat');s3.innerHTML='<div class="body-stat-val">'+calcLBM(savedW,savedF)+'<span style="font-size:13px;color:#d1a800;margin-left:2px">kg</span></div><div class="body-stat-lbl">除脂肪体重</div><div class="body-stat-sub">LBM</div>';bs.appendChild(s3);}
+    bc.appendChild(bs);
+    bc.appendChild(h('button','class','body-save-btn','text','✏️ 編集する','click',()=>{
+      bodyInputW=savedW||'';bodyInputF=savedF||'';
+      const s=getOrCreate(selDate);delete s.bodyWeight;delete s.bodyFat;save(DB);render();
+    }));
+  } else {
+    const bf=h('div','class','body-fields');
+    const f1=h('div','class','body-field');
+    f1.appendChild(h('div','class','body-label','text','体重'));
+    const w1=h('div','class','body-input-wrap');
+    const wi=h('input','type','number','class','body-inp','placeholder','70.0','step','0.1','inputmode','decimal');
+    if(bodyInputW)wi.value=bodyInputW;wi.oninput=e=>bodyInputW=e.target.value;
+    w1.appendChild(wi);w1.appendChild(h('span','class','body-unit','text','kg'));f1.appendChild(w1);bf.appendChild(f1);
+    const f2=h('div','class','body-field');
+    f2.appendChild(h('div','class','body-label','text','体脂肪率'));
+    const w2=h('div','class','body-input-wrap');
+    const fi=h('input','type','number','class','body-inp','placeholder','15.0','step','0.1','max','60','inputmode','decimal');
+    if(bodyInputF)fi.value=bodyInputF;fi.oninput=e=>bodyInputF=e.target.value;
+    w2.appendChild(fi);w2.appendChild(h('span','class','body-unit','text','%'));f2.appendChild(w2);bf.appendChild(f2);
+    bc.appendChild(bf);
+    bc.appendChild(h('button','class','body-save-btn','text','体組成を保存','click',()=>{
+      if(!bodyInputW&&!bodyInputF){showFlash('⚠ 体重または体脂肪率を入力してください');return;}
+      const s=getOrCreate(selDate);
+      if(bodyInputW)s.bodyWeight=+bodyInputW;
+      if(bodyInputF)s.bodyFat=+bodyInputF;
+      save(DB);bodyInputW='';bodyInputF='';showFlash('✓ 体組成を記録しました');render();
+    }));
+  }
+  sec.appendChild(bc);
+
+  // 種目
+  sec.appendChild(h('label','class','lbl','text','種目'));
+  const row=h('div','class','row');
+  if(!useCustom){
+    const sel=h('select');PRESETS.forEach(p=>sel.appendChild(h('option','value',p,'text',p)));row.appendChild(sel);
+  } else {
+    const inp=h('input','type','text','placeholder','種目名を入力');inp.id='cEx';row.appendChild(inp);
+  }
+  row.appendChild(h('button','class','ghost','text',useCustom?'プリセット':'カスタム','click',()=>{useCustom=!useCustom;render()}));
+  sec.appendChild(row);
+
+  sec.appendChild(h('label','class','lbl','text','セット'));
+  const sh=h('div','class','shdr');
+  sh.appendChild(h('span','class','scol','text','重量 (kg)'));
+  sh.appendChild(h('span','class','scol','text','回数'));
+  sh.appendChild(h('span','style','width:32px'));
+  sec.appendChild(sh);
+
+  sets.forEach((s,i)=>{
+    const sr=h('div','class','srow');
+    sr.appendChild(h('span','class','snum','text',i+1));
+    const wi=h('input','type','number','placeholder','60','inputmode','decimal','style','flex:1;min-width:0');
+    wi.value=s.weight;wi.oninput=e=>sets[i].weight=e.target.value;
+    const ri=h('input','type','number','placeholder','10','inputmode','numeric','style','flex:1;min-width:0');
+    ri.value=s.reps;ri.oninput=e=>sets[i].reps=e.target.value;
+    sr.appendChild(wi);sr.appendChild(ri);
+    if(sets.length>1)sr.appendChild(h('button','class','ibtn','text','🗑','click',()=>{sets=sets.filter((_,j)=>j!==i);render()}));
+    sec.appendChild(sr);
+  });
+
+  sec.appendChild(h('button','class','addbtn','text','＋ セット追加','click',()=>{sets=[...sets,{weight:sets[sets.length-1].weight,reps:''}];render()}));
+  sec.appendChild(h('button','class','savebtn','text','記録する','click',()=>{
+    const ex=useCustom?(document.getElementById('cEx')?.value||''):(document.querySelector('select')?.value||PRESETS[0]);
+    const vs=sets.filter(s=>s.weight&&s.reps);
+    if(!ex||vs.length===0){showFlash('⚠ 種目とセットを入力してください');return;}
+    const s=getOrCreate(selDate);s.entries.push({exercise:ex,sets:vs,ts:Date.now()});
+    save(DB);sets=[{weight:'',reps:''}];showFlash('✓ '+ex+' を記録しました！');render();
+  }));
+
+  const ts=getSession(selDate);
+  if(ts&&ts.entries.length>0){
+    const tlog=h('div','class','today-log');
+    tlog.appendChild(h('div','class','sub','text',isToday(selDate)?'本日の記録':selDate+' の記録'));
+    ts.entries.forEach(e=>{
+      const te=h('div','class','tentry');
+      te.appendChild(h('div','class','texname','text',e.exercise));
+      const chips=h('div','class','chips');
+      e.sets.forEach(s=>chips.appendChild(h('span','class','chip','text',s.weight+'kg × '+s.reps)));
+      te.appendChild(chips);te.appendChild(h('div','class','voltag','text','vol: '+fmt(vol(e.sets))+' kg'));
+      tlog.appendChild(te);
+    });
+    sec.appendChild(tlog);
+  }
+  m.appendChild(sec);
+}
+
+function renderHistory(m){
+  const sec=h('div','class','sec');
+  sec.appendChild(h('div','class','stitle','text','トレーニング履歴'));
+  if(!DB.sessions.length){sec.appendChild(h('p','class','empty','text','まだ記録がありません'));m.appendChild(sec);return;}
+  DB.sessions.forEach(session=>{
+    const card=h('div','class','scard');
+    const shdr=h('div','class','shdr2');
+    const left=h('div');
+    const dl=h('div','class','sdate');dl.textContent=session.date;
+    if(isToday(session.date))dl.appendChild(h('span','class','past-badge','text','今日'));
+    left.appendChild(dl);
+    const tv=session.entries.reduce((a,e)=>a+vol(e.sets),0);
+    let meta=session.entries.length+' 種目 · vol '+fmt(tv)+' kg';
+    if(session.bodyWeight)meta+=' · ⚖️'+session.bodyWeight+'kg';
+    left.appendChild(h('div','class','smeta','text',meta));
+    shdr.appendChild(left);
+    const right=h('div','style','display:flex;align-items:center;gap:4px');
+    right.appendChild(h('button','class','ibtn','text','🗑','click',e=>{
+      e.stopPropagation();
+      if(confirm(session.date+' のセッションを削除しますか？')){DB.sessions=DB.sessions.filter(s=>s.date!==session.date);save(DB);render();}
+    }));
+    right.appendChild(h('span','style','color:#9ca3af;font-size:16px;margin-left:3px','text',openDate===session.date?'▲':'▼'));
+    shdr.appendChild(right);
+    shdr.onclick=()=>{openDate=openDate===session.date?null:session.date;render()};
+    card.appendChild(shdr);
+    if(openDate===session.date){
+      const body=h('div','class','sbody');
+      body.appendChild(h('button','class','ghost','style','margin-bottom:10px;font-size:12px;width:100%','text','この日付で記録する','click',()=>{selDate=session.date;switchTab('record')}));
+      if(session.bodyWeight||session.bodyFat){
+        const bh=h('div','class','body-hist');
+        if(session.bodyWeight)bh.appendChild(h('span','class','body-hist-item','html','体重 <span>'+session.bodyWeight+'kg</span>'));
+        if(session.bodyFat)bh.appendChild(h('span','class','body-hist-item','html','体脂肪率 <span>'+session.bodyFat+'%</span>'));
+        if(session.bodyWeight&&session.bodyFat)bh.appendChild(h('span','class','body-hist-item','html','LBM <span>'+calcLBM(session.bodyWeight,session.bodyFat)+'kg</span>'));
+        body.appendChild(bh);
+      }
+      session.entries.forEach(e=>{
+        const he=h('div','class','he');he.appendChild(h('div','class','hename','text',e.exercise));
+        const chips=h('div','class','chips');e.sets.forEach(s=>chips.appendChild(h('span','class','chip','text',s.weight+'kg × '+s.reps)));
+        he.appendChild(chips);body.appendChild(he);
+      });
+      card.appendChild(body);
+    }
+    sec.appendChild(card);
+  });
+  m.appendChild(sec);
+}
+
+function renderPR(m){
+  const sec=h('div','class','sec');
+  sec.appendChild(h('div','class','stitle','text','パーソナルレコード'));
+  const prMap={};
+  DB.sessions.forEach(s=>{s.entries.forEach(e=>{e.sets.forEach(ss=>{const w=+ss.weight;if(!prMap[e.exercise]||w>prMap[e.exercise].weight)prMap[e.exercise]={weight:w,date:s.date,reps:ss.reps}})})});
+  const prs=Object.entries(prMap).sort((a,b)=>b[1].weight-a[1].weight);
+  if(!prs.length){sec.appendChild(h('p','class','empty','text','まだ記録がありません'));m.appendChild(sec);return;}
+  prs.forEach(([ex,pr],i)=>{
+    const card=h('div','class','prcard');
+    card.appendChild(h('div','class','prrank','text','#'+(i+1)));
+    const info=h('div','style','flex:1');info.appendChild(h('div','class','prname','text',ex));info.appendChild(h('div','class','prdate','text',pr.date+' · '+pr.reps+'rep'));card.appendChild(info);
+    const wd=h('div','class','prw');wd.textContent=pr.weight;wd.appendChild(h('span','class','pru','text','kg'));card.appendChild(wd);
+    sec.appendChild(card);
+  });
+  m.appendChild(sec);
+}
+
+function getWeekLabel(ds){
+  const d=new Date(ds),day=d.getDay(),diff=d.getDate()-day+(day===0?-6:1);
+  const mon=new Date(d.setDate(diff));return(mon.getMonth()+1)+'/'+(mon.getDate())+'W';
+}
+
+function renderChart(m){
+  const sec=h('div','class','sec');
+  sec.appendChild(h('div','class','stitle','text','分析'));
+  const ct=h('div','class','chart-tabs');
+  [{id:'volume',label:'ボリューム'},{id:'weight',label:'体重'},{id:'fat',label:'体脂肪率'}].forEach(({id,label})=>{
+    ct.appendChild(h('button','class','ctab'+(chartMode===id?' active':''),'text',label,'click',()=>{chartMode=id;render()}));
+  });
+  sec.appendChild(ct);
+  if(chartMode==='volume'){
+    const wkMap={};DB.sessions.forEach(s=>{const wk=getWeekLabel(s.date);wkMap[wk]=(wkMap[wk]||0)+s.entries.reduce((a,e)=>a+vol(e.sets),0)});
+    const wkData=Object.entries(wkMap).slice(-8);
+    sec.appendChild(h('div','class','sub','text','週間ボリューム (kg)'));
+    if(!wkData.length)sec.appendChild(h('p','class','empty','text','データなし'));
+    else drawBar(sec,'wkC',wkData);
+  } else if(chartMode==='weight'){
+    const pts=DB.sessions.filter(s=>s.bodyWeight).map(s=>[s.date.slice(5),s.bodyWeight]).reverse().slice(-14);
+    sec.appendChild(h('div','class','sub','text','体重の推移 (kg)'));
+    if(pts.length<2)sec.appendChild(h('p','class','empty','text','データが2件以上必要です'));
+    else drawLine(sec,'wgC',pts,'#60a5fa');
+  } else {
+    const pts=DB.sessions.filter(s=>s.bodyFat).map(s=>[s.date.slice(5),s.bodyFat]).reverse().slice(-14);
+    sec.appendChild(h('div','class','sub','text','体脂肪率の推移 (%)'));
+    if(pts.length<2)sec.appendChild(h('p','class','empty','text','データが2件以上必要です'));
+    else drawLine(sec,'ftC',pts,'#fb923c');
+  }
+  const exercises=[...new Set(DB.sessions.flatMap(s=>s.entries.map(e=>e.exercise)))];
+  if(exercises.length){
+    if(!selEx||!exercises.includes(selEx))selEx=exercises[0];
+    sec.appendChild(h('div','class','sub','style','margin-top:26px','text','種目別 最大重量の推移'));
+    const exDiv=h('div','class','exsel');
+    exercises.forEach(ex=>exDiv.appendChild(h('button','class','exch'+(ex===selEx?' active':''),'text',ex,'click',()=>{selEx=ex;render()})));
+    sec.appendChild(exDiv);
+    const td=DB.sessions.filter(s=>s.entries.some(e=>e.exercise===selEx)).map(s=>{
+      const mw=Math.max(...s.entries.filter(e=>e.exercise===selEx).flatMap(e=>e.sets.map(ss=>+ss.weight)));
+      return[s.date.slice(5),mw];
+    }).reverse().slice(-10);
+    if(td.length<2)sec.appendChild(h('p','class','empty','text','データが2件以上必要です'));
+    else drawLine(sec,'trC',td,'#f5c518');
+  }
+  m.appendChild(sec);
+}
+
+function drawBar(parent,id,data){
+  const wrap=h('div','style','height:160px;margin-bottom:8px');
+  wrap.appendChild(h('canvas','id',id,'style','width:100%;height:160px'));
+  parent.appendChild(wrap);
+  setTimeout(()=>{
+    const c=document.getElementById(id);if(!c)return;
+    const ctx=c.getContext('2d'),W=c.offsetWidth,H=160;c.width=W*devicePixelRatio;c.height=H*devicePixelRatio;ctx.scale(devicePixelRatio,devicePixelRatio);
+    const pad={l:42,r:10,t:10,b:30},maxV=Math.max(...data.map(d=>d[1]))*1.15||1,n=data.length;
+    const bw=Math.min((W-pad.l-pad.r)/n*0.6,36),gap=(W-pad.l-pad.r-bw*n)/(n+1);
+    ctx.strokeStyle='#2a2a2c';ctx.lineWidth=1;
+    for(let i=0;i<=4;i++){const y=pad.t+(H-pad.t-pad.b)*(1-i/4);ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(W-pad.r,y);ctx.stroke();ctx.fillStyle='#6b7280';ctx.font='10px system-ui';ctx.textAlign='right';ctx.fillText(Math.round(maxV*i/4/1000)+'k',pad.l-4,y+3);}
+    data.forEach(([lbl,v],i)=>{
+      const x=pad.l+gap*(i+1)+bw*i,barH=(v/maxV)*(H-pad.t-pad.b),y=H-pad.b-barH,r=4;
+      ctx.fillStyle='#f5c518';ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+bw-r,y);ctx.arcTo(x+bw,y,x+bw,y+r,r);ctx.lineTo(x+bw,H-pad.b);ctx.lineTo(x,H-pad.b);ctx.lineTo(x,y+r);ctx.arcTo(x,y,x+r,y,r);ctx.closePath();ctx.fill();
+      ctx.fillStyle='#6b7280';ctx.font='10px system-ui';ctx.textAlign='center';ctx.fillText(lbl,x+bw/2,H-pad.b+14);
+    });
+  },80);
+}
+
+function drawLine(parent,id,data,color){
+  const wrap=h('div','style','height:160px;margin-bottom:16px');
+  wrap.appendChild(h('canvas','id',id,'style','width:100%;height:160px'));
+  parent.appendChild(wrap);
+  setTimeout(()=>{
+    const c=document.getElementById(id);if(!c)return;
+    const ctx=c.getContext('2d'),W=c.offsetWidth,H=160;c.width=W*devicePixelRatio;c.height=H*devicePixelRatio;ctx.scale(devicePixelRatio,devicePixelRatio);
+    const pad={l:42,r:10,t:10,b:30},vals=data.map(d=>d[1]),minV=Math.min(...vals)*0.97,maxV=Math.max(...vals)*1.03,range=maxV-minV||1,n=data.length;
+    const xs=data.map((_,i)=>pad.l+(W-pad.l-pad.r)*i/(n-1)),ys=data.map(d=>pad.t+(H-pad.t-pad.b)*(1-(d[1]-minV)/range));
+    ctx.strokeStyle='#2a2a2c';ctx.lineWidth=1;
+    for(let i=0;i<=4;i++){const y=pad.t+(H-pad.t-pad.b)*(1-i/4);ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(W-pad.r,y);ctx.stroke();ctx.fillStyle='#6b7280';ctx.font='10px system-ui';ctx.textAlign='right';ctx.fillText((minV+range*i/4).toFixed(1),pad.l-4,y+3);}
+    ctx.beginPath();ctx.moveTo(xs[0],ys[0]);for(let i=1;i<n;i++)ctx.lineTo(xs[i],ys[i]);ctx.lineTo(xs[n-1],H-pad.b);ctx.lineTo(xs[0],H-pad.b);ctx.closePath();ctx.fillStyle=color+'22';ctx.fill();
+    ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=2.5;xs.forEach((x,i)=>i===0?ctx.moveTo(x,ys[i]):ctx.lineTo(x,ys[i]));ctx.stroke();
+    xs.forEach((x,i)=>{ctx.beginPath();ctx.arc(x,ys[i],4,0,Math.PI*2);ctx.fillStyle=color;ctx.fill()});
+    ctx.fillStyle='#6b7280';ctx.font='10px system-ui';ctx.textAlign='center';data.forEach((d,i)=>ctx.fillText(d[0],xs[i],H-pad.b+14));
+  },80);
+}
+
+if(DB.sessions.length===0){
+  const days=['2025-06-01','2025-06-04','2025-06-08','2025-06-11','2025-06-15','2025-06-18','2025-06-22'];
+  const bw=[74.2,73.8,73.5,73.1,72.8,72.4,72.0],bf=[18.2,18.0,17.8,17.5,17.3,17.0,16.8];
+  const exs=[['ベンチプレス','スクワット'],['デッドリフト','ショルダープレス'],['ベンチプレス','ラットプルダウン'],['スクワット','ベントオーバーロウ'],['ベンチプレス','インクラインプレス'],['デッドリフト','スクワット'],['ベンチプレス','ショルダープレス']];
+  const weights={'ベンチプレス':[60,65,65,70,72.5,75,77.5],'スクワット':[80,85,85,90,90,95,95],'デッドリフト':[100,105,107.5,110,110,115,120],'ショルダープレス':[40,42.5,42.5,45,45,47.5,50],'ラットプルダウン':[55,55,60,60,62.5,65,65],'ベントオーバーロウ':[60,62.5,65,65,67.5,70,70],'インクラインプレス':[50,50,52.5,55,55,57.5,60]};
+  days.forEach((date,di)=>{
+    const entries=exs[di].map(ex=>({exercise:ex,sets:[{weight:weights[ex][di],reps:8},{weight:weights[ex][di],reps:8},{weight:weights[ex][di],reps:7}],ts:Date.now()}));
+    DB.sessions.push({date,entries,bodyWeight:bw[di],bodyFat:bf[di]});
+  });
+  save(DB);
+}
+render();
+</script>
+</body>
+</html>
